@@ -1,0 +1,7 @@
+{
+  "uuid": "leapedge@txape10.github.io",
+  "name": "LeapEdge",
+  "description": "Envía a LeapEdge la posición del cursor para saltar de equipo al llegar al borde. Con interruptor en la barra superior.",
+  "shell-version": ["50"],
+  "url": "https://github.com/txape10/leapedge"
+}

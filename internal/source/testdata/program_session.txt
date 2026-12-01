@@ -1,0 +1,6 @@
+cfg 0 0 0 0 0
+cfg 3 1 0 0 0
+err invalid
+err busy
+err changed
+err save

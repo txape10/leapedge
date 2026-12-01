@@ -1,0 +1,12 @@
+# Binarios y compilados
+/bin/
+*.test
+*.out
+
+# Documentación interna (no sube al repositorio)
+/docs/
+
+# Editores
+.vscode/
+.idea/
+*.swp
