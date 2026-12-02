@@ -18,19 +18,6 @@ const maxDescriptorSize = 4096
 
 const sysfsHidraw = "/sys/class/hidraw"
 
-// DeviceInfo describes one hidraw node as seen in sysfs.
-type DeviceInfo struct {
-	Path    string // /dev/hidrawN, not opened by this package
-	Node    string // name of the HID device in sysfs, like 0005:046D:B034.0004
-	Name    string
-	Bus     uint16
-	Vendor  uint16
-	Product uint16
-	HIDPP   bool // Logitech vendor, complete descriptor, and a HID++ report in it
-	Desc    Descriptor
-	Err     error // set when this node could not be read or parsed completely
-}
-
 // Enumerate lists every hidraw node. It only reads sysfs: it needs no
 // privileges and it does not open the device nodes. A node that cannot be read
 // is returned with Err set instead of failing the whole listing.
