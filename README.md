@@ -96,9 +96,11 @@ packaging/test-instaladores.sh                   # installer tests (fake HOME, s
 ```
 
 Go standard library only, no cgo. Layout: `internal/hidpp` (HID++ protocol),
-`internal/hid` (hidraw), `internal/edge` (edge detector), `internal/config`,
-`internal/source` (socket and protocol with the extension), `internal/service`
-(the loop), `internal/switcher` (channel switch), `gnome-extension/`, `packaging/`.
+`internal/hid` (hidraw on Linux, HID API on Windows), `internal/edge` (edge
+detector), `internal/config`, `internal/source` (socket and protocol with the
+extension; pointer polling on Windows), `internal/service` (the loop),
+`internal/switcher` (channel switch), `internal/winsys` (loads Windows system
+DLLs), `gnome-extension/`, `packaging/`.
 
 ## Credits and license
 
