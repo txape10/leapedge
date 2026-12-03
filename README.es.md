@@ -101,7 +101,8 @@ HID++), `internal/hid` (hidraw en Linux, API HID en Windows), `internal/edge`
 (detector de borde), `internal/config`, `internal/source` (socket y protocolo
 con la extensión; sondeo del cursor en Windows), `internal/service` (el bucle),
 `internal/switcher` (cambio de canal), `internal/winsys` (carga las DLL del
-sistema en Windows), `gnome-extension/`, `packaging/`.
+sistema en Windows), `internal/logfile` (fichero de registro con rotación para
+Windows), `gnome-extension/`, `packaging/`.
 
 ## Créditos y licencia
 

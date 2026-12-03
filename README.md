@@ -100,7 +100,7 @@ Go standard library only, no cgo. Layout: `internal/hidpp` (HID++ protocol),
 detector), `internal/config`, `internal/source` (socket and protocol with the
 extension; pointer polling on Windows), `internal/service` (the loop),
 `internal/switcher` (channel switch), `internal/winsys` (loads Windows system
-DLLs), `gnome-extension/`, `packaging/`.
+DLLs), `internal/logfile` (rotating log file for Windows), `gnome-extension/`, `packaging/`.
 
 ## Credits and license
 
