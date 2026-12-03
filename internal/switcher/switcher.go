@@ -1,4 +1,4 @@
-//go:build linux
+//go:build linux || (windows && (amd64 || arm64))
 
 // Package switcher sends the "go to channel N" order to the Logitech device.
 //
@@ -139,9 +139,9 @@ func (s *Switcher) attempt(ctx context.Context, open *openTransport, host byte) 
 	t, err := s.d.Open(dev.Path)
 	if err != nil {
 		if errors.Is(err, os.ErrPermission) {
-			return false, fmt.Errorf("sin permiso para abrir %s (¿regla udev?): %w", dev.Path, err)
+			return false, fmt.Errorf("sin permiso para abrir %s (%s): %w", deviceLabel(dev), permissionHint, err)
 		}
-		return false, fmt.Errorf("no se pudo abrir %s: %w", dev.Path, err)
+		return false, fmt.Errorf("no se pudo abrir %s: %w", deviceLabel(dev), err)
 	}
 	if !open.set(t) {
 		return false, context.Canceled
@@ -151,13 +151,13 @@ func (s *Switcher) attempt(ctx context.Context, open *openTransport, host byte) 
 	conn := hidpp.NewConn(t, hidpp.DeviceDirect)
 	index, err := conn.FeatureIndex(hidpp.FeatureChangeHost)
 	if err != nil {
-		return isTransportError(err), fmt.Errorf("índice del cambio de canal en %s: %w", dev.Path, err)
+		return isTransportError(err), fmt.Errorf("índice del cambio de canal en %s: %w", deviceLabel(dev), err)
 	}
 	if err := ctx.Err(); err != nil { // never send once the order has ended
 		return false, err
 	}
 	if err := conn.SetCurrentHost(index, host); err != nil {
-		return true, fmt.Errorf("no se pudo enviar la orden a %s: %w", dev.Path, err)
+		return true, fmt.Errorf("no se pudo enviar la orden a %s: %w", deviceLabel(dev), err)
 	}
 	return false, nil
 }

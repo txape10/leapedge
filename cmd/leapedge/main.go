@@ -34,6 +34,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	diag := fs.Bool("diagnostico", false, "pregunta al ratón dónde está la función de cambio de canal (no cambia de canal)")
 	channel := fs.Int("canal", 0, "canal Easy-Switch al que pasar el ratón (1, 2 o 3); pide confirmación")
+	edges := fs.Bool("bordes", false, "durante un minuto dice en qué borde está el cursor (solo Windows; no toca el ratón)")
 	serve := fs.Bool("servicio", false, "salta solo cuando el cursor se queda en un borde configurado (necesita la extensión de GNOME)")
 	configPath := fs.String("config", "", "fichero de configuración para -servicio (por defecto ~/.config/leapedge/config.txt)")
 	path := fs.String("dispositivo", "", "dispositivo a usar: "+deviceExample+" (si hay más de uno)")
@@ -43,13 +44,13 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	channelGiven := false
 	fs.Visit(func(f *flag.Flag) { channelGiven = channelGiven || f.Name == "canal" })
 	actions := 0
-	for _, on := range []bool{*diag, channelGiven, *serve} {
+	for _, on := range []bool{*diag, channelGiven, *serve, *edges} {
 		if on {
 			actions++
 		}
 	}
 	// stray arguments, not exactly one action, or options of another action
-	if fs.NArg() > 0 || actions != 1 || (*configPath != "" && !*serve) || (*serve && *path != "") {
+	if fs.NArg() > 0 || actions != 1 || (*configPath != "" && !*serve) || ((*serve || *edges) && *path != "") {
 		fmt.Fprintln(stderr, usage)
 		return 2
 	}
@@ -60,6 +61,9 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 	if *serve {
 		return runService(*configPath, stdout, stderr)
+	}
+	if *edges {
+		return runEdges(stdout, stderr)
 	}
 
 	devs, err := enumerate()

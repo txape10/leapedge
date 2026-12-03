@@ -35,6 +35,9 @@ type Deps struct {
 	// Announce tells the extension the channels now in force and, when err is not
 	// nil, that the change was refused. It is called after every Apply.
 	Announce func(config.Channels, error)
+	// Connected and Disconnected are the log messages when the source of
+	// pointer events starts and stops; empty means the GNOME extension ones.
+	Connected, Disconnected string
 }
 
 type result struct {
@@ -55,6 +58,12 @@ func Run(ctx context.Context, p Params, d Deps, events <-chan source.Event) erro
 	log := d.Logger
 	if log == nil {
 		log = slog.New(slog.NewTextHandler(io.Discard, nil))
+	}
+	if d.Connected == "" {
+		d.Connected = "extensión conectada"
+	}
+	if d.Disconnected == "" {
+		d.Disconnected = "extensión desconectada"
 	}
 	det := edge.NewDetector(p.Detector)
 	timer := time.NewTimer(time.Hour)
@@ -133,7 +142,7 @@ func Run(ctx context.Context, p Params, d Deps, events <-chan source.Event) erro
 					log.Info("monitores actualizados", "monitores", len(monitors))
 				} else {
 					connected = true
-					log.Info("extensión conectada", "monitores", len(monitors))
+					log.Info(d.Connected, "monitores", len(monitors))
 				}
 			case source.KindSample:
 				last, haveLast = ev.Sample, true
@@ -163,7 +172,7 @@ func Run(ctx context.Context, p Params, d Deps, events <-chan source.Event) erro
 				forget()
 				if connected {
 					connected = false
-					log.Info("extensión desconectada")
+					log.Info(d.Disconnected)
 				}
 			}
 		case <-timer.C:

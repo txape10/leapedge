@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	usage         = "uso: leapedge -diagnostico [-dispositivo ruta]\n     leapedge -canal 1|2|3 [-dispositivo ruta]"
+	usage         = "uso: leapedge -bordes\n     leapedge -diagnostico [-dispositivo ruta]\n     leapedge -canal 1|2|3 [-dispositivo ruta]"
 	deviceExample = "ruta del dispositivo, tal como la muestra -diagnostico"
 )
 

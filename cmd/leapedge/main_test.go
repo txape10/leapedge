@@ -252,3 +252,18 @@ func (m *fakeMouse) snapshot() [][]byte {
 	defer m.mu.Unlock()
 	return append([][]byte(nil), m.writes...)
 }
+
+func TestEdgesFlagIsExclusive(t *testing.T) {
+	opened := setup(t, &fakeMouse{})
+	for _, args := range [][]string{
+		{"-bordes", "-diagnostico"}, {"-bordes", "-canal", "1"}, {"-bordes", "-servicio"},
+		{"-bordes", "-dispositivo", "x"}, {"-bordes", "-config", "x.txt"},
+	} {
+		if code, _, _ := runWith("", args...); code != 2 {
+			t.Errorf("%v: exit %d, want 2", args, code)
+		}
+	}
+	if *opened != 0 {
+		t.Error("a device was opened")
+	}
+}

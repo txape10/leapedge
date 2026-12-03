@@ -443,3 +443,22 @@ func TestSetWithAChangedFileAdoptsTheFile(t *testing.T) {
 		h.stop(t)
 	})
 }
+
+func TestConnectionMessagesCanBeChanged(t *testing.T) {
+	var out bytes.Buffer
+	events := make(chan source.Event, 3)
+	events <- source.Event{Kind: source.KindMonitors, Monitors: []edge.Rect{monitor}}
+	events <- source.Event{Kind: source.KindDisconnected}
+	close(events)
+	d := Deps{
+		Switch:    func(context.Context, int) error { return nil },
+		Logger:    slog.New(slog.NewTextHandler(&out, nil)),
+		Connected: "sondeo activo", Disconnected: "salto desactivado",
+	}
+	if err := Run(context.Background(), Params{}, d, events); err != nil {
+		t.Fatal(err)
+	}
+	if s := out.String(); !strings.Contains(s, "sondeo activo") || !strings.Contains(s, "salto desactivado") || strings.Contains(s, "extensión") {
+		t.Errorf("log:\n%s", s)
+	}
+}
