@@ -35,8 +35,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	diag := fs.Bool("diagnostico", false, "pregunta al ratón dónde está la función de cambio de canal (no cambia de canal)")
 	channel := fs.Int("canal", 0, "canal Easy-Switch al que pasar el ratón (1, 2 o 3); pide confirmación")
 	edges := fs.Bool("bordes", false, "durante un minuto dice en qué borde está el cursor (solo Windows; no toca el ratón)")
-	serve := fs.Bool("servicio", false, "salta solo cuando el cursor se queda en un borde configurado (necesita la extensión de GNOME)")
-	configPath := fs.String("config", "", "fichero de configuración para -servicio (por defecto ~/.config/leapedge/config.txt)")
+	serve := fs.Bool("servicio", false, serviceHelp)
+	configPath := fs.String("config", "", configHelp)
 	path := fs.String("dispositivo", "", "dispositivo a usar: "+deviceExample+" (si hay más de uno)")
 	if err := fs.Parse(args); err != nil {
 		return 2

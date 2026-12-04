@@ -9,13 +9,17 @@ when it rests on a configured edge, tells the mouse to switch to another
 Easy-Switch channel over Bluetooth (HID++ 2.0). The other computer simply starts
 receiving the mouse.
 
-> **Status: early. Linux (GNOME) works. Windows is not done yet.**
+> **Status: early. Linux (GNOME) works. On Windows a console version works
+> (`leapedge.exe -servicio`); the tray icon and installer are not done yet.**
 
 ## What works today
 
 - Tested with a **Logitech MX Master 3S** over **Bluetooth** on Ubuntu 26.04,
   GNOME Shell 50, Wayland, amd64. Other HID++ 2.0 mice with the Easy-Switch
   feature may work; that has not been verified.
+- Also tested on Windows 11 (amd64, two monitors with different scaling), in
+  the console version: it is always on while it runs and stops with Ctrl+C. It
+  does not jump while the screen is locked.
 - Automatic jump when the pointer rests on an edge (350 ms by default). No key
   needed. Dragging with a button pressed never jumps. Corners never jump.
 - A panel icon in GNOME with an on/off switch and menus to choose the channel of
@@ -30,7 +34,8 @@ receiving the mouse.
   that is off or does not have the mouse paired on that channel, press the
   Easy-Switch button under the mouse to come back. The on/off switch exists for
   this.
-- Windows, macOS, the Bolt/Unifying receiver, KDE and other desktops: not yet.
+- macOS, the Bolt/Unifying receiver, KDE and other desktops: not yet. On
+  Windows there is no tray icon or installer yet.
   Under Wayland a normal program cannot read the pointer, so each desktop needs
   its own small piece (here, a GNOME Shell extension).
 

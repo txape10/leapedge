@@ -9,13 +9,18 @@ cuando se queda en un borde configurado, le dice al ratón que cambie a otro
 canal Easy-Switch por Bluetooth (HID++ 2.0). El otro ordenador empieza a
 recibir el ratón sin más.
 
-> **Estado: inicial. En Linux (GNOME) funciona. Windows todavía no está hecho.**
+> **Estado: inicial. En Linux (GNOME) funciona. En Windows funciona una versión
+> de consola (`leapedge.exe -servicio`); el icono de la bandeja y el instalador
+> todavía no están hechos.**
 
 ## Qué funciona hoy
 
 - Probado con un **Logitech MX Master 3S** por **Bluetooth** en Ubuntu 26.04,
   GNOME Shell 50, Wayland, amd64. Otros ratones HID++ 2.0 con Easy-Switch
   pueden funcionar; no se ha verificado.
+- Probado también en Windows 11 (amd64, dos monitores con distinto escalado), en
+  la versión de consola: está siempre activo mientras corre y se para con
+  Ctrl+C. No salta con la pantalla bloqueada.
 - Salto automático al quedarse el puntero en un borde (350 ms por defecto), sin
   tecla. Arrastrar con un botón pulsado nunca salta. Las esquinas nunca saltan.
 - Un icono en el panel de GNOME con un interruptor de activar/desactivar y menús
@@ -30,7 +35,8 @@ recibir el ratón sin más.
   que no tiene el ratón emparejado en ese canal, pulsa el botón Easy-Switch de
   debajo del ratón para volver. El interruptor de activar/desactivar existe para
   esto.
-- Windows, macOS, el receptor Bolt/Unifying, KDE y otros escritorios: todavía no.
+- macOS, el receptor Bolt/Unifying, KDE y otros escritorios: todavía no. En
+  Windows aún no hay icono en la bandeja ni instalador.
   En Wayland un programa normal no puede leer el puntero, así que cada escritorio
   necesita su propia pieza pequeña (aquí, una extensión de GNOME Shell).
 
