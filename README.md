@@ -9,17 +9,18 @@ when it rests on a configured edge, tells the mouse to switch to another
 Easy-Switch channel over Bluetooth (HID++ 2.0). The other computer simply starts
 receiving the mouse.
 
-> **Status: early. Linux (GNOME) works. On Windows a console version works
-> (`leapedge.exe -servicio`); the tray icon and installer are not done yet.**
+> **Status: early. Linux (GNOME) works. On Windows a tray icon and a console
+> version work; there is no installer yet and the channels are not in the menu yet.**
 
 ## What works today
 
 - Tested with a **Logitech MX Master 3S** over **Bluetooth** on Ubuntu 26.04,
   GNOME Shell 50, Wayland, amd64. Other HID++ 2.0 mice with the Easy-Switch
   feature may work; that has not been verified.
-- Also tested on Windows 11 (amd64, two monitors with different scaling), in
-  the console version: it is always on while it runs and stops with Ctrl+C. It
-  does not jump while the screen is locked.
+- Also tested on Windows 11 (amd64, two monitors with different scaling): a
+  tray icon (`leapedgew.exe`) with an on/off switch, and a console version
+  (`leapedge.exe -servicio`). It does not jump while the screen is locked, and
+  locking turns the tray switch off.
 - Automatic jump when the pointer rests on an edge (350 ms by default). No key
   needed. Dragging with a button pressed never jumps. Corners never jump.
 - A panel icon in GNOME with an on/off switch and menus to choose the channel of
@@ -35,7 +36,7 @@ receiving the mouse.
   Easy-Switch button under the mouse to come back. The on/off switch exists for
   this.
 - macOS, the Bolt/Unifying receiver, KDE and other desktops: not yet. On
-  Windows there is no tray icon or installer yet.
+  Windows there is no installer yet, and the channels are set in the file.
   Under Wayland a normal program cannot read the pointer, so each desktop needs
   its own small piece (here, a GNOME Shell extension).
 
@@ -58,6 +59,24 @@ the channels. Each click closes the menu, so each change is one opening.
 
 Uninstall with `./uninstall.sh`. It keeps your configuration and the udev rule
 unless you add `--borrar-config` and/or `--quitar-regla-udev`.
+
+## Windows (preview)
+
+Build both programs (Go 1.26, from Linux or Windows):
+
+```bash
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o bin/leapedge.exe ./cmd/leapedge
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui -X main.flavor=tray" -o bin/leapedgew.exe ./cmd/leapedge
+```
+
+Write the channels in `%APPDATA%\leapedge\config.txt` (see Configuration), for
+example `my_channel = 1` and `edge.right = 3`. Then open `leapedgew.exe`: an
+icon appears next to the clock, with the jump **off**. Click it and choose
+**Saltar de equipo** to turn it on; **Salir** quits. Locking the screen turns
+it off again. `leapedge.exe -servicio` is the same without icon, always on, in
+a console window. Only one of the two runs at a time. The log is
+`%LOCALAPPDATA%\leapedge\leapedge.log`. To start it with Windows, put a
+shortcut to `leapedgew.exe` in `shell:startup`.
 
 ## Configuration
 
@@ -105,7 +124,8 @@ Go standard library only, no cgo. Layout: `internal/hidpp` (HID++ protocol),
 detector), `internal/config`, `internal/source` (socket and protocol with the
 extension; pointer polling on Windows), `internal/service` (the loop),
 `internal/switcher` (channel switch), `internal/winsys` (loads Windows system
-DLLs), `internal/logfile` (rotating log file for Windows), `gnome-extension/`, `packaging/`.
+DLLs), `internal/logfile` (rotating log file for Windows), `internal/tray` (Windows
+notification-area icon), `gnome-extension/`, `packaging/`.
 
 ## Credits and license
 

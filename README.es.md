@@ -9,18 +9,18 @@ cuando se queda en un borde configurado, le dice al ratón que cambie a otro
 canal Easy-Switch por Bluetooth (HID++ 2.0). El otro ordenador empieza a
 recibir el ratón sin más.
 
-> **Estado: inicial. En Linux (GNOME) funciona. En Windows funciona una versión
-> de consola (`leapedge.exe -servicio`); el icono de la bandeja y el instalador
-> todavía no están hechos.**
+> **Estado: inicial. En Linux (GNOME) funciona. En Windows funcionan un icono en
+> la bandeja y una versión de consola; todavía no hay instalador ni menú de canales.**
 
 ## Qué funciona hoy
 
 - Probado con un **Logitech MX Master 3S** por **Bluetooth** en Ubuntu 26.04,
   GNOME Shell 50, Wayland, amd64. Otros ratones HID++ 2.0 con Easy-Switch
   pueden funcionar; no se ha verificado.
-- Probado también en Windows 11 (amd64, dos monitores con distinto escalado), en
-  la versión de consola: está siempre activo mientras corre y se para con
-  Ctrl+C. No salta con la pantalla bloqueada.
+- Probado también en Windows 11 (amd64, dos monitores con distinto escalado):
+  un icono en la bandeja (`leapedgew.exe`) con interruptor de activar y
+  desactivar, y una versión de consola (`leapedge.exe -servicio`). No salta con
+  la pantalla bloqueada, y al bloquear se apaga el interruptor de la bandeja.
 - Salto automático al quedarse el puntero en un borde (350 ms por defecto), sin
   tecla. Arrastrar con un botón pulsado nunca salta. Las esquinas nunca saltan.
 - Un icono en el panel de GNOME con un interruptor de activar/desactivar y menús
@@ -36,7 +36,7 @@ recibir el ratón sin más.
   debajo del ratón para volver. El interruptor de activar/desactivar existe para
   esto.
 - macOS, el receptor Bolt/Unifying, KDE y otros escritorios: todavía no. En
-  Windows aún no hay icono en la bandeja ni instalador.
+  Windows aún no hay instalador, y los canales se escriben en el fichero.
   En Wayland un programa normal no puede leer el puntero, así que cada escritorio
   necesita su propia pieza pequeña (aquí, una extensión de GNOME Shell).
 
@@ -60,6 +60,25 @@ es una apertura.
 
 Desinstala con `./uninstall.sh`. Conserva tu configuración y la regla udev salvo
 que añadas `--borrar-config` y/o `--quitar-regla-udev`.
+
+## Windows (versión preliminar)
+
+Compila los dos programas (Go 1.26, desde Linux o Windows):
+
+```bash
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o bin/leapedge.exe ./cmd/leapedge
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui -X main.flavor=tray" -o bin/leapedgew.exe ./cmd/leapedge
+```
+
+Escribe los canales en `%APPDATA%\leapedge\config.txt` (ver Configuración),
+por ejemplo `my_channel = 1` y `edge.right = 3`. Después abre `leapedgew.exe`:
+aparece un icono junto al reloj, con el salto **desactivado**. Haz clic y elige
+**Saltar de equipo** para activarlo; **Salir** lo cierra. Al bloquear la
+pantalla se desactiva otra vez. `leapedge.exe -servicio` es lo mismo sin icono,
+siempre activo, en una ventana de consola. Solo puede estar en marcha uno de
+los dos. El registro está en `%LOCALAPPDATA%\leapedge\leapedge.log`. Para que
+arranque con Windows, pon un acceso directo a `leapedgew.exe` en
+`shell:startup`.
 
 ## Configuración
 
@@ -108,7 +127,8 @@ HID++), `internal/hid` (hidraw en Linux, API HID en Windows), `internal/edge`
 con la extensión; sondeo del cursor en Windows), `internal/service` (el bucle),
 `internal/switcher` (cambio de canal), `internal/winsys` (carga las DLL del
 sistema en Windows), `internal/logfile` (fichero de registro con rotación para
-Windows), `gnome-extension/`, `packaging/`.
+Windows), `internal/tray` (icono de la bandeja de Windows), `gnome-extension/`,
+`packaging/`.
 
 ## Créditos y licencia
 

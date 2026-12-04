@@ -21,13 +21,22 @@ import (
 // version is set at build time with -ldflags "-X main.version=...".
 var version = "dev"
 
+// flavor "tray" (set with -ldflags "-X main.flavor=tray", together with
+// -H windowsgui) makes leapedgew.exe: the notification-area version.
+var flavor = ""
+
 // Replaced by tests so run can be checked without hardware.
 var (
 	enumerate = hid.Enumerate
 	openHID   = hid.Open
 )
 
-func main() { os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr)) }
+func main() {
+	if flavor == "tray" {
+		os.Exit(runTray(os.Args[1:]))
+	}
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
 
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("leapedge", flag.ContinueOnError)
