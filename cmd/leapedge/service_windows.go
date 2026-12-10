@@ -35,6 +35,14 @@ func runService(configPath string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	defer st.release()
+	if !st.cfg.Ready() { // the console has no menu to choose the channels
+		where := defaultConfigShown // the real path carries the user name
+		if configPath != "" {
+			where = shown(st.path)
+		}
+		fmt.Fprintf(stderr, notReadyHint, where)
+		return 1
+	}
 
 	// Screen and file are separate handlers: one failing does not silence
 	// the other, which io.MultiWriter would do.
@@ -51,7 +59,7 @@ func runService(configPath string, stdout, stderr io.Writer) int {
 
 	ctx, stop := serviceContext()
 	defer stop()
-	serve(ctx, st.cfg, nil, logger)
+	serve(ctx, st.cfg, logger, serveOptions{})
 	logger.Info("parada")
 	return 0
 }
@@ -59,6 +67,7 @@ func runService(configPath string, stdout, stderr io.Writer) int {
 // started is what prepare leaves ready for the console and the tray.
 type started struct {
 	cfg     config.Config
+	path    string // resolved configuration file
 	release func()
 	mode    string
 	session string
@@ -70,7 +79,8 @@ func (st started) logStart(logger *slog.Logger) {
 }
 
 // prepare takes the session mutex, loads the settings and checks the system.
-// On a problem it writes why to errw and returns ok false (mutex released).
+// The settings may still lack channels (cfg.Ready false). On a problem it
+// writes why to errw and returns ok false (mutex released).
 func prepare(configPath string, errw io.Writer) (st started, ok bool) {
 	release, err := singleInstance()
 	if err != nil {
@@ -91,15 +101,6 @@ func prepare(configPath string, errw io.Writer) (st started, ok bool) {
 	if !loaded {
 		return st, false
 	}
-	if !cfg.Ready() {
-		where := defaultConfigShown // the real path carries the user name
-		if configPath != "" {
-			where = shown(resolved)
-		}
-		fmt.Fprintf(errw, notReadyHint, where)
-		return st, false
-	}
-
 	// Before any other call to user32.
 	mode, err := source.SetDPIAwareness()
 	if err != nil {
@@ -111,22 +112,33 @@ func prepare(configPath string, errw io.Writer) (st started, ok bool) {
 		fmt.Fprintln(errw, "no puedo saber si la sesión está bloqueada:", err)
 		return st, false
 	}
-	return started{cfg: cfg, release: release, mode: mode, session: session}, true
+	return started{cfg: cfg, path: resolved, release: release, mode: mode, session: session}, true
 }
 
-// serve polls the pointer and jumps until ctx ends. enabled is the on/off
-// switch (nil: always on).
-func serve(ctx context.Context, cfg config.Config, enabled func() bool, logger *slog.Logger) {
+// serveOptions are what the tray adds to the console service. The zero value
+// is the console: always on, no menu.
+type serveOptions struct {
+	Enabled  func() bool       // the on/off switch; nil means always on
+	Events   chan source.Event // shared with a menu that sends KindSet; nil: a new one
+	Apply    func(config.Channels) (service.Params, config.Channels, error)
+	Announce func(config.Channels, error)
+}
+
+// serve polls the pointer and jumps until ctx ends.
+func serve(ctx context.Context, cfg config.Config, logger *slog.Logger, o serveOptions) {
 	sw := switcher.New(switcher.Deps{Enumerate: enumerate, Open: openHID, Pick: pickQuiet})
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	events := make(chan source.Event, 16)
+	events := o.Events
+	if events == nil {
+		events = make(chan source.Event, 16)
+	}
 	pollDone := make(chan struct{})
 	go func() {
 		defer close(pollDone)
 		source.Poll(ctx, source.PollDeps{Cursor: source.CursorPos, Buttons: source.MouseButtonDown,
-			Monitors: source.Monitors, Enabled: enabled}, events)
+			Monitors: source.Monitors, Enabled: o.Enabled}, events)
 		cancel() // Poll only ends with ctx, but if it did, so would the service
 	}()
 
@@ -135,6 +147,8 @@ func serve(ctx context.Context, cfg config.Config, enabled func() bool, logger *
 		Logger:       logger,
 		Connected:    "sondeo activo",
 		Disconnected: "salto desactivado",
+		Apply:        o.Apply,
+		Announce:     o.Announce,
 	}, events)
 
 	cancel()

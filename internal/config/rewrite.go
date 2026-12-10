@@ -9,7 +9,7 @@ import (
 	"github.com/txape10/leapedge/internal/edge"
 )
 
-const header = "# LeapEdge: configuración. Se puede editar a mano o desde el menú de la extensión.\n"
+const header = "# LeapEdge: configuración. Se puede editar a mano o desde el menú de LeapEdge.\n"
 
 var channelKeys = [edge.NumSides]string{edge.Left: "edge.left", edge.Right: "edge.right", edge.Top: "edge.top", edge.Bottom: "edge.bottom"}
 

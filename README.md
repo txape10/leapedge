@@ -9,8 +9,8 @@ when it rests on a configured edge, tells the mouse to switch to another
 Easy-Switch channel over Bluetooth (HID++ 2.0). The other computer simply starts
 receiving the mouse.
 
-> **Status: early. Linux (GNOME) works. On Windows a tray icon and a console
-> version work; there is no installer yet and the channels are not in the menu yet.**
+> **Status: early. Linux (GNOME) works. On Windows a tray icon with channel
+> menus and a console version work; there is no installer yet.**
 
 ## What works today
 
@@ -18,7 +18,8 @@ receiving the mouse.
   GNOME Shell 50, Wayland, amd64. Other HID++ 2.0 mice with the Easy-Switch
   feature may work; that has not been verified.
 - Also tested on Windows 11 (amd64, two monitors with different scaling): a
-  tray icon (`leapedgew.exe`) with an on/off switch, and a console version
+  tray icon (`leapedgew.exe`) with an on/off switch and the same channel menus,
+  blue when on and gray when off, and a console version
   (`leapedge.exe -servicio`). It does not jump while the screen is locked, and
   locking turns the tray switch off.
 - Automatic jump when the pointer rests on an edge (350 ms by default). No key
@@ -36,7 +37,7 @@ receiving the mouse.
   Easy-Switch button under the mouse to come back. The on/off switch exists for
   this.
 - macOS, the Bolt/Unifying receiver, KDE and other desktops: not yet. On
-  Windows there is no installer yet, and the channels are set in the file.
+  Windows there is no installer yet.
   Under Wayland a normal program cannot read the pointer, so each desktop needs
   its own small piece (here, a GNOME Shell extension).
 
@@ -69,19 +70,23 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o b
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui -X main.flavor=tray" -o bin/leapedgew.exe ./cmd/leapedge
 ```
 
-Write the channels in `%APPDATA%\leapedge\config.txt` (see Configuration), for
-example `my_channel = 1` and `edge.right = 3`. Then open `leapedgew.exe`: an
-icon appears next to the clock, with the jump **off**. Click it and choose
-**Saltar de equipo** to turn it on; **Salir** quits. Locking the screen turns
-it off again. `leapedge.exe -servicio` is the same without icon, always on, in
-a console window. Only one of the two runs at a time. The log is
+Open `leapedgew.exe`: an icon appears next to the clock (it may be hidden
+under the `^` arrow), with the jump **off**. The first time it says it needs
+configuring: click it, choose the channel of this computer (**Este equipo**)
+and where each edge leads (**Borde izquierdo**, **derecho**, **superior**,
+**inferior**). Then choose **Saltar de equipo** to turn the jump on; **Salir**
+quits. Locking the screen turns it off again. `leapedge.exe -servicio` is the
+same without icon or menus, always on, in a console window; it needs the
+channels already written in the file (see Configuration). Only one of the two
+runs at a time. The log is
 `%LOCALAPPDATA%\leapedge\leapedge.log`. To start it with Windows, put a
 shortcut to `leapedgew.exe` in `shell:startup`.
 
 ## Configuration
 
-Normally the menu does it. The file is `~/.config/leapedge/config.txt`, one
-`key = value` per line, `#` starts a comment:
+Normally the menu does it. The file is `~/.config/leapedge/config.txt` on Linux
+and `%APPDATA%\leapedge\config.txt` on Windows, one `key = value` per line, `#`
+starts a comment:
 
 ```
 my_channel = 3      # Easy-Switch channel of THIS computer (1-3)
@@ -91,8 +96,9 @@ edge.left = 1       # channel the left edge leads to (1-3, or none)
 Other keys: `edge.right`, `edge.top`, `edge.bottom`, `dwell_ms` (150-2000,
 default 350), `cooldown_ms` (300-10000, default 1500), `corner_margin_px`
 (0-500, default 40), `log` (`normal` or `diagnostic`). Timings changed by hand
-need `systemctl --user restart leapedge`. Without a file the program starts and
-waits for you to choose channels in the menu.
+need a restart (`systemctl --user restart leapedge`; on Windows quit and open
+it again). Without a file the GNOME service and the Windows tray start and wait
+for you to choose channels in the menu.
 
 Other commands: `leapedge -diagnostico` (asks the mouse where its channel
 feature is; changes nothing) and `leapedge -canal N` (switch the channel once,
@@ -125,7 +131,9 @@ detector), `internal/config`, `internal/source` (socket and protocol with the
 extension; pointer polling on Windows), `internal/service` (the loop),
 `internal/switcher` (channel switch), `internal/winsys` (loads Windows system
 DLLs), `internal/logfile` (rotating log file for Windows), `internal/tray` (Windows
-notification-area icon), `gnome-extension/`, `packaging/`.
+notification-area icon), `gnome-extension/`, `packaging/`, `tools/mkicon` (draws
+the Windows icons; run with `go generate ./internal/tray`), `assets/` (icon
+sources in SVG).
 
 ## Credits and license
 

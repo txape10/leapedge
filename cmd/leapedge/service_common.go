@@ -74,6 +74,19 @@ func loadServiceConfig(path string, stderr io.Writer) (cfg config.Config, resolv
 	return cfg, path, true
 }
 
+// channelApplier is service.Deps.Apply for a menu: it saves the channels with
+// store and keeps *cfg up to date. Like Apply, it runs only in the service
+// loop, the only user of *cfg.
+func channelApplier(store *config.Store, cfg *config.Config) func(config.Channels) (service.Params, config.Channels, error) {
+	return func(ch config.Channels) (service.Params, config.Channels, error) {
+		next, err := store.Set(*cfg, ch)
+		if err == nil || errors.Is(err, config.ErrChanged) {
+			*cfg = next
+		}
+		return paramsOf(*cfg), cfg.Channels(), err
+	}
+}
+
 func paramsOf(c config.Config) service.Params {
 	return service.Params{
 		Detector:   edge.Params{Dwell: c.Dwell, Cooldown: c.Cooldown, Margin: c.CornerMargin, Mapped: c.Mapped()},

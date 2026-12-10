@@ -10,7 +10,8 @@ canal Easy-Switch por Bluetooth (HID++ 2.0). El otro ordenador empieza a
 recibir el ratón sin más.
 
 > **Estado: inicial. En Linux (GNOME) funciona. En Windows funcionan un icono en
-> la bandeja y una versión de consola; todavía no hay instalador ni menú de canales.**
+> la bandeja con menús de canales y una versión de consola; todavía no hay
+> instalador.**
 
 ## Qué funciona hoy
 
@@ -19,8 +20,9 @@ recibir el ratón sin más.
   pueden funcionar; no se ha verificado.
 - Probado también en Windows 11 (amd64, dos monitores con distinto escalado):
   un icono en la bandeja (`leapedgew.exe`) con interruptor de activar y
-  desactivar, y una versión de consola (`leapedge.exe -servicio`). No salta con
-  la pantalla bloqueada, y al bloquear se apaga el interruptor de la bandeja.
+  desactivar y los mismos menús de canales, azul si está activado y gris si no,
+  y una versión de consola (`leapedge.exe -servicio`). No salta con la pantalla
+  bloqueada, y al bloquear se apaga el interruptor de la bandeja.
 - Salto automático al quedarse el puntero en un borde (350 ms por defecto), sin
   tecla. Arrastrar con un botón pulsado nunca salta. Las esquinas nunca saltan.
 - Un icono en el panel de GNOME con un interruptor de activar/desactivar y menús
@@ -36,7 +38,7 @@ recibir el ratón sin más.
   debajo del ratón para volver. El interruptor de activar/desactivar existe para
   esto.
 - macOS, el receptor Bolt/Unifying, KDE y otros escritorios: todavía no. En
-  Windows aún no hay instalador, y los canales se escriben en el fichero.
+  Windows aún no hay instalador.
   En Wayland un programa normal no puede leer el puntero, así que cada escritorio
   necesita su propia pieza pequeña (aquí, una extensión de GNOME Shell).
 
@@ -70,20 +72,23 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o b
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui -X main.flavor=tray" -o bin/leapedgew.exe ./cmd/leapedge
 ```
 
-Escribe los canales en `%APPDATA%\leapedge\config.txt` (ver Configuración),
-por ejemplo `my_channel = 1` y `edge.right = 3`. Después abre `leapedgew.exe`:
-aparece un icono junto al reloj, con el salto **desactivado**. Haz clic y elige
-**Saltar de equipo** para activarlo; **Salir** lo cierra. Al bloquear la
-pantalla se desactiva otra vez. `leapedge.exe -servicio` es lo mismo sin icono,
-siempre activo, en una ventana de consola. Solo puede estar en marcha uno de
-los dos. El registro está en `%LOCALAPPDATA%\leapedge\leapedge.log`. Para que
+Abre `leapedgew.exe`: aparece un icono junto al reloj (puede quedar escondido
+bajo la flecha `^`), con el salto **desactivado**. La primera vez avisa de que
+falta configurar: haz clic en él, elige el canal de este equipo (**Este
+equipo**) y a dónde lleva cada borde (**Borde izquierdo**, **derecho**,
+**superior**, **inferior**). Después elige **Saltar de equipo** para activarlo;
+**Salir** lo cierra. Al bloquear la pantalla se desactiva otra vez.
+`leapedge.exe -servicio` es lo mismo sin icono ni menús, siempre activo, en una
+ventana de consola; necesita los canales ya escritos en el fichero (ver
+Configuración). Solo puede estar en marcha uno de los dos. El registro está en `%LOCALAPPDATA%\leapedge\leapedge.log`. Para que
 arranque con Windows, pon un acceso directo a `leapedgew.exe` en
 `shell:startup`.
 
 ## Configuración
 
-Normalmente la hace el menú. El fichero es `~/.config/leapedge/config.txt`, un
-`clave = valor` por línea, y `#` empieza un comentario:
+Normalmente la hace el menú. El fichero es `~/.config/leapedge/config.txt` en
+Linux y `%APPDATA%\leapedge\config.txt` en Windows, un `clave = valor` por
+línea, y `#` empieza un comentario:
 
 ```
 my_channel = 3      # canal Easy-Switch de ESTE equipo (1 a 3)
@@ -93,8 +98,9 @@ edge.left = 1       # canal al que lleva el borde izquierdo (1 a 3, o none)
 Otras claves: `edge.right`, `edge.top`, `edge.bottom`, `dwell_ms` (150-2000, por
 defecto 350), `cooldown_ms` (300-10000, por defecto 1500), `corner_margin_px`
 (0-500, por defecto 40) y `log` (`normal` o `diagnostic`). Los tiempos cambiados
-a mano necesitan `systemctl --user restart leapedge`. Sin fichero el programa
-arranca y espera a que elijas los canales en el menú.
+a mano necesitan reiniciar (`systemctl --user restart leapedge`; en Windows,
+salir y volver a abrir). Sin fichero, el servicio de GNOME y la bandeja de
+Windows arrancan y esperan a que elijas los canales en el menú.
 
 Otros comandos: `leapedge -diagnostico` (pregunta al ratón dónde está su función
 de cambio de canal; no cambia nada) y `leapedge -canal N` (cambia el canal una
@@ -128,7 +134,8 @@ con la extensión; sondeo del cursor en Windows), `internal/service` (el bucle),
 `internal/switcher` (cambio de canal), `internal/winsys` (carga las DLL del
 sistema en Windows), `internal/logfile` (fichero de registro con rotación para
 Windows), `internal/tray` (icono de la bandeja de Windows), `gnome-extension/`,
-`packaging/`.
+`packaging/`, `tools/mkicon` (dibuja los iconos de Windows; se ejecuta con
+`go generate ./internal/tray`), `assets/` (fuentes SVG del icono).
 
 ## Créditos y licencia
 

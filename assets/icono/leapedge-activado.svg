@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>LeapEdge (activado)</title>
+  <defs>
+    <mask id="botones" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+      <rect width="32" height="32" fill="#fff"/>
+      <rect x="15.35" y="5" width="1.3" height="6" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="none" stroke="#2F6FE4" stroke-width="2.6">
+    <rect x="2" y="3" width="28" height="20" rx="3"/>
+    <line x1="16" y1="23" x2="16" y2="27"/>
+    <line x1="11" y1="28" x2="21" y2="28" stroke-linecap="round"/>
+  </g>
+  <rect x="11" y="6" width="10" height="14" rx="5" fill="#2F6FE4" mask="url(#botones)"/>
+</svg>

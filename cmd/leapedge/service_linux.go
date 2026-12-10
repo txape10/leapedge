@@ -60,13 +60,7 @@ func runService(configPath string, stdout, stderr io.Writer) int {
 		Switch: sw.Switch,
 		Logger: logger,
 		// Both run in the service loop, the only user of cfg.
-		Apply: func(ch config.Channels) (service.Params, config.Channels, error) {
-			next, err := store.Set(cfg, ch)
-			if err == nil || errors.Is(err, config.ErrChanged) {
-				cfg = next
-			}
-			return paramsOf(cfg), cfg.Channels(), err
-		},
+		Apply: channelApplier(store, &cfg),
 		Announce: func(ch config.Channels, err error) {
 			srv.Publish(source.FormatConfig(ch))
 			if err != nil {

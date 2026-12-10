@@ -85,3 +85,27 @@ func TestPickQuietNeverShowsPaths(t *testing.T) {
 		t.Errorf("varios: no dice cuáles: %v", err)
 	}
 }
+
+func TestChannelApplier(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "leapedge", "config.txt")
+	cfg := config.Default()
+	apply := channelApplier(&config.Store{Path: path}, &cfg)
+
+	want := config.Channels{My: 1}
+	want.Edges[edge.Right] = 3
+	p, got, err := apply(want)
+	if err != nil || got != want || cfg.Channels() != want || !cfg.Ready() || p.Channels != want.Edges {
+		t.Fatalf("sin fichero: %v %+v %+v", err, got, cfg.Channels())
+	}
+	data, err := os.ReadFile(path)
+	if err != nil || !strings.Contains(string(data), "edge.right = 3") || !strings.HasPrefix(string(data), "# LeapEdge") {
+		t.Fatalf("fichero creado: %q %v", data, err)
+	}
+
+	bad := want
+	bad.Edges[edge.Left] = 1 // the channel of this computer
+	if _, got, err := apply(bad); !errors.Is(err, config.ErrInvalid) || got != want || cfg.Channels() != want {
+		t.Fatalf("no válido: %v %+v", err, got)
+	}
+}
